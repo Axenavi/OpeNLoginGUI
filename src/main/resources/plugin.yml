@@ -1,0 +1,15 @@
+name: OpeNLoginGUI
+main: com.axena.OLGUIMain
+version: 1.0
+api-version: 1.21
+depend: [OpeNLogin]
+
+commands:
+  resetpassword:
+    description: Reset a player's password
+    usage: /resetpassword <player>
+    permission: openlogingui.reset
+
+permissions:
+  openlogingui.reset:
+    default: op

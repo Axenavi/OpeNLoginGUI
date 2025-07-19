@@ -1,0 +1,5 @@
+com\axena\PlayerJoinListener.class
+com\axena\LoginManager.class
+com\axena\OpeNLoginBridge.class
+com\axena\PasswordResetCommand.class
+com\axena\OLGUIMain.class
