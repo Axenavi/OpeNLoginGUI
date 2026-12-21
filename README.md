@@ -9,30 +9,27 @@ One second after a player joins, the plugin opens an anvil screen:
 - **Registered players** enter their password to log in.
 - **New players** choose a password, then enter it again to confirm.
 
-Passwords are handled by OpeNLogin. This plugin only provides the screens.
+Passwords are handled by OpeNLogin, so its own rules still apply: a wrong password kicks the player, and the login screen opens again when they rejoin. If a new password is refused, for example because it is too short, the player is asked again.
+
+The screens stay closed until an admin has finished OpeNLogin's first-run setup in chat.
 
 ## Requirements
 
 - Paper 1.21.4
 - Java 21 to run the server
-- The OpeNLogin plugin
+- The [OpeNLogin](https://github.com/nickuc-com/OpeNLogin) plugin (tested with 1.6.7 and 2.0.0-alpha.0)
 
 ## Install
 
 1. Build the plugin with `mvn package`.
-2. Copy `target/OpeNLoginGUI-1.0.jar` into your server's `plugins` folder, next to OpeNLogin.
+2. Copy `target/OpeNLoginGUI-1.1.jar` into your server's `plugins` folder, next to OpeNLogin.
 3. Restart the server.
 
 ## Command
 
 | Command | Permission | Default | What it does |
 | --- | --- | --- | --- |
-| `/resetpassword <player>` | `openlogingui.reset` | Operators | Resets a player's password |
-
-## Known issues
-
-- A player's XP level is set to 1 when a password screen opens.
-- After a wrong password, the screen closes and does not reopen until the player rejoins.
+| `/resetpassword <player>` | `openlogingui.reset` | Operators | Deletes a player's password, so they choose a new one when they next join |
 
 ## License
 

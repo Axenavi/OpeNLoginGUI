@@ -6,8 +6,14 @@ import org.bukkit.event.player.PlayerJoinEvent;
 
 public class PlayerJoinListener implements Listener {
 
+    private final LoginManager loginManager;
+
+    public PlayerJoinListener(LoginManager loginManager) {
+        this.loginManager = loginManager;
+    }
+
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        LoginManager.scheduleLoginGUI(event.getPlayer());
+        loginManager.openAfterJoin(event.getPlayer());
     }
 }

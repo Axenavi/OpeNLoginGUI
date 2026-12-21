@@ -3,14 +3,12 @@ package com.axena;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public class OLGUIMain extends JavaPlugin {
+import java.util.logging.Level;
 
-    private static OLGUIMain instance;
+public class OLGUIMain extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        instance = this;
-
         // Print ASCII art banner
         getLogger().info("");
         getLogger().info("   ____             _   _ _                 _        _____ _    _ _____ ");
@@ -22,21 +20,27 @@ public class OLGUIMain extends JavaPlugin {
         getLogger().info("        | |                            __/ |                            ");
         getLogger().info("        |_|                           |___/                             ");
         getLogger().info("");
-        getLogger().info("                          By: Axey - Version 1.0");
+        getLogger().info("                          By: Axey - Version 1.1");
         getLogger().info("");
 
-        Bukkit.getPluginManager().registerEvents(new PlayerJoinListener(), this);
+        OpeNLoginBridge bridge;
+        try {
+            bridge = new OpeNLoginBridge(Bukkit.getPluginManager().getPlugin("OpeNLogin"));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            getLogger().log(Level.SEVERE, "This version of OpeNLogin is not supported. Players can still use its chat commands.", e);
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        LoginManager loginManager = new LoginManager(this, bridge);
+        Bukkit.getPluginManager().registerEvents(new PlayerJoinListener(loginManager), this);
         
         if (getCommand("resetpassword") != null) {
-            getCommand("resetpassword").setExecutor(new PasswordResetCommand());
+            getCommand("resetpassword").setExecutor(new PasswordResetCommand(bridge));
         } else {
             getLogger().severe("Failed to register resetpassword command!");
         }
 
         getLogger().info("OpeNLoginGUI plugin enabled.");
-    }
-
-    public static OLGUIMain getInstance() {
-        return instance;
     }
 }

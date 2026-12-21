@@ -5,65 +5,85 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 import java.lang.reflect.Method;
-import java.util.UUID;
+import java.util.Locale;
+import java.util.Optional;
 
+/**
+ * Talks to OpeNLogin.
+ *
+ * Logging in and registering go through OpeNLogin's own commands, so its password rules,
+ * kicks and events all still apply. Reflection is only used to read a player's status and
+ * to reset an account, because OpeNLogin is not published as a library.
+ */
 public class OpeNLoginBridge {
 
-    private static Object apiInstance;
-    private static Method isRegisteredMethod;
-    private static Method tryLoginMethod;
-    private static Method tryRegisterMethod;
-    private static Method resetPasswordMethod;
+    private final Plugin openLogin;
+    private final Object loginManagement;
+    private final Object accountManagement;
+    private final Method isNewUser;
+    private final Method isAuthenticated;
+    private final Method retrieveOrLoad;
+    private final Method search;
+    private final Method delete;
+    private final Method invalidateCache;
 
-    static {
-        try {
-            Plugin plugin = Bukkit.getPluginManager().getPlugin("OpeNLogin");
-            if (plugin == null) throw new IllegalStateException("OpeNLogin plugin not found!");
-
-            Class<?> apiClass = Class.forName("com.nickuc.openlogin.api.OpeNLoginAPI");
-            Method getInstance = apiClass.getDeclaredMethod("getInstance");
-            apiInstance = getInstance.invoke(null);
-
-            isRegisteredMethod = apiClass.getDeclaredMethod("isRegistered", UUID.class);
-            tryLoginMethod = apiClass.getDeclaredMethod("tryLogin", Player.class, String.class);
-            tryRegisterMethod = apiClass.getDeclaredMethod("tryRegister", Player.class, String.class);
-            resetPasswordMethod = apiClass.getDeclaredMethod("resetPassword", String.class);
-
-            Bukkit.getLogger().info("[OpeNLoginGUI] Hooked into OpeNLogin API successfully.");
-        } catch (Exception e) {
-            Bukkit.getLogger().severe("[OpeNLoginGUI] Failed to hook into OpeNLogin API: " + e.getMessage());
+    public OpeNLoginBridge(Plugin openLogin) throws ReflectiveOperationException {
+        this.openLogin = openLogin;
+        loginManagement = openLogin.getClass().getMethod("getLoginManagement").invoke(openLogin);
+        accountManagement = openLogin.getClass().getMethod("getAccountManagement").invoke(openLogin);
+        if (loginManagement == null || accountManagement == null) {
+            throw new IllegalStateException("OpeNLogin has not finished starting");
         }
+
+        isNewUser = openLogin.getClass().getMethod("isNewUser");
+        isAuthenticated = loginManagement.getClass().getMethod("isAuthenticated", String.class);
+        retrieveOrLoad = accountManagement.getClass().getMethod("retrieveOrLoad", String.class);
+        search = accountManagement.getClass().getMethod("search", String.class);
+        delete = accountManagement.getClass().getMethod("delete", String.class);
+        invalidateCache = accountManagement.getClass().getMethod("invalidateCache", String.class);
     }
 
-    public static boolean isRegistered(UUID uuid) {
-        try {
-            return (boolean) isRegisteredMethod.invoke(apiInstance, uuid);
-        } catch (Exception e) {
-            return false;
-        }
+    /** True until an admin has answered OpeNLogin's first-run question in chat. */
+    public boolean isAwaitingSetup() {
+        return (boolean) call(isNewUser, openLogin);
     }
 
-    public static boolean tryLogin(Player player, String password) {
-        try {
-            return (boolean) tryLoginMethod.invoke(apiInstance, player, password);
-        } catch (Exception e) {
-            return false;
-        }
+    public boolean isAuthenticated(Player player) {
+        return (boolean) call(isAuthenticated, loginManagement, player.getName());
     }
 
-    public static boolean tryRegister(Player player, String password) {
-        try {
-            return (boolean) tryRegisterMethod.invoke(apiInstance, player, password);
-        } catch (Exception e) {
-            return false;
-        }
+    public boolean isRegistered(Player player) {
+        return ((Optional<?>) call(retrieveOrLoad, accountManagement, player.getName())).isPresent();
     }
 
-    public static boolean resetPassword(String playerName) {
-        try {
-            return (boolean) resetPasswordMethod.invoke(apiInstance, playerName);
-        } catch (Exception e) {
+    public void login(Player player, String password) {
+        player.performCommand("openlogin:login " + password);
+    }
+
+    public void register(Player player, String password) {
+        player.performCommand("openlogin:register " + password + " " + password);
+    }
+
+    /** Deletes the account, so the player chooses a new password the next time they join. */
+    public boolean resetPassword(String playerName) {
+        boolean exists = ((Optional<?>) call(search, accountManagement, playerName)).isPresent();
+        if (!exists || !(boolean) call(delete, accountManagement, playerName)) {
             return false;
+        }
+        call(invalidateCache, accountManagement, playerName.toLowerCase(Locale.ROOT));
+
+        Player online = Bukkit.getPlayerExact(playerName);
+        if (online != null) {
+            online.kickPlayer("Your password was reset. Rejoin to choose a new one.");
+        }
+        return true;
+    }
+
+    private static Object call(Method method, Object target, Object... args) {
+        try {
+            return method.invoke(target, args);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("OpeNLogin call failed: " + method.getName(), e);
         }
     }
 }
