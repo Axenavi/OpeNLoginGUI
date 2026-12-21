@@ -15,13 +15,13 @@ The screens stay closed until an admin has finished OpeNLogin's first-run setup 
 
 ## Requirements
 
-- Paper 1.21.4
-- Java 21 to run the server
+- Paper 1.21.4 or newer (tested on 1.21.4, 26.3 and 26.4.1)
+- Java 21 for Paper 1.21, or Java 25 for Paper 26
 - The [OpeNLogin](https://github.com/nickuc-com/OpeNLogin) plugin (tested with 1.6.7 and 2.0.0-alpha.0)
 
 ## Install
 
-1. Download `OpeNLoginGUI-1.1.jar` from the [latest release](https://github.com/Axenavi/OpeNLoginGUI/releases/latest).
+1. Download `OpeNLoginGUI-1.2.jar` from the [latest release](https://github.com/Axenavi/OpeNLoginGUI/releases/latest).
 2. Copy it into your server's `plugins` folder, next to OpeNLogin.
 3. Restart the server.
 

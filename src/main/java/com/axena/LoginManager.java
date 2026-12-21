@@ -1,13 +1,10 @@
 package com.axena;
 
-import net.wesjd.anvilgui.AnvilGUI;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.function.Consumer;
 
 /** Shows the password screens and passes what the player typed to OpeNLogin. */
@@ -19,10 +16,12 @@ public class LoginManager {
 
     private final Plugin plugin;
     private final OpeNLoginBridge bridge;
+    private final PasswordScreens screens;
 
-    public LoginManager(Plugin plugin, OpeNLoginBridge bridge) {
+    public LoginManager(Plugin plugin, OpeNLoginBridge bridge, PasswordScreens screens) {
         this.plugin = plugin;
         this.bridge = bridge;
+        this.screens = screens;
     }
 
     public void openAfterJoin(Player player) {
@@ -73,24 +72,6 @@ public class LoginManager {
      * placeholder is never sent as a password.
      */
     private void show(Player player, String title, String placeholder, Consumer<String> onSubmit) {
-        new AnvilGUI.Builder()
-                .plugin(plugin)
-                .title(title)
-                .text(placeholder)
-                .preventClose()
-                .onClick((slot, state) -> {
-                    if (slot != AnvilGUI.Slot.OUTPUT) return Collections.emptyList();
-
-                    String text = state.getText();
-                    if (text.isEmpty() || text.chars().anyMatch(Character::isWhitespace)) {
-                        return List.of(AnvilGUI.ResponseAction.updateTitle("No spaces allowed", true));
-                    }
-                    return List.of(
-                            AnvilGUI.ResponseAction.close(),
-                            AnvilGUI.ResponseAction.run(() -> Bukkit.getScheduler().runTask(plugin, () -> {
-                                if (player.isOnline()) onSubmit.accept(text);
-                            })));
-                })
-                .open(player);
+        screens.show(player, title, placeholder, onSubmit);
     }
 }

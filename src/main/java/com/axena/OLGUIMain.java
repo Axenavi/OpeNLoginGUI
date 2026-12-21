@@ -7,6 +7,8 @@ import java.util.logging.Level;
 
 public class OLGUIMain extends JavaPlugin {
 
+    private PasswordScreens screens;
+
     @Override
     public void onEnable() {
         // Print ASCII art banner
@@ -20,10 +22,10 @@ public class OLGUIMain extends JavaPlugin {
         getLogger().info("        | |                            __/ |                            ");
         getLogger().info("        |_|                           |___/                             ");
         getLogger().info("");
-        getLogger().info("                          By: Axey - Version 1.1");
+        getLogger().info("                          By: Axey - Version " + getDescription().getVersion());
         getLogger().info("");
 
-        OpeNLoginBridge bridge;
+        final OpeNLoginBridge bridge;
         try {
             bridge = new OpeNLoginBridge(Bukkit.getPluginManager().getPlugin("OpeNLogin"));
         } catch (ReflectiveOperationException | RuntimeException e) {
@@ -32,7 +34,9 @@ public class OLGUIMain extends JavaPlugin {
             return;
         }
 
-        LoginManager loginManager = new LoginManager(this, bridge);
+        screens = new PasswordScreens(this, player -> !bridge.isAuthenticated(player));
+        Bukkit.getPluginManager().registerEvents(screens, this);
+        LoginManager loginManager = new LoginManager(this, bridge, screens);
         Bukkit.getPluginManager().registerEvents(new PlayerJoinListener(loginManager), this);
         
         if (getCommand("resetpassword") != null) {
@@ -42,5 +46,10 @@ public class OLGUIMain extends JavaPlugin {
         }
 
         getLogger().info("OpeNLoginGUI plugin enabled.");
+    }
+
+    @Override
+    public void onDisable() {
+        if (screens != null) screens.closeAll();
     }
 }
