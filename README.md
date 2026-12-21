@@ -21,9 +21,11 @@ The screens stay closed until an admin has finished OpeNLogin's first-run setup 
 
 ## Install
 
-1. Build the plugin with `mvn package`.
-2. Copy `target/OpeNLoginGUI-1.1.jar` into your server's `plugins` folder, next to OpeNLogin.
+1. Download `OpeNLoginGUI-1.1.jar` from the [latest release](https://github.com/Axenavi/OpeNLoginGUI/releases/latest).
+2. Copy it into your server's `plugins` folder, next to OpeNLogin.
 3. Restart the server.
+
+To build it yourself, run `mvn package`. The jar is created in `target`.
 
 ## Command
 
