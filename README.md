@@ -1,4 +1,8 @@
+<img src="assets/icon.png" width="128" alt="">
+
 # OpeNLoginGUI
+
+[![Build](https://github.com/Axenavi/OpeNLoginGUI/actions/workflows/build.yml/badge.svg)](https://github.com/Axenavi/OpeNLoginGUI/actions/workflows/build.yml)
 
 A Paper plugin that adds an in-game password screen to servers running OpeNLogin, so players can log in and register without typing a command in chat.
 
@@ -21,17 +25,29 @@ The screens stay closed until an admin has finished OpeNLogin's first-run setup 
 
 ## Install
 
-1. Download `OpeNLoginGUI-1.2.jar` from the [latest release](https://github.com/Axenavi/OpeNLoginGUI/releases/latest).
+1. Download the `OpeNLoginGUI` jar from the [latest release](https://github.com/Axenavi/OpeNLoginGUI/releases/latest).
 2. Copy it into your server's `plugins` folder, next to OpeNLogin.
 3. Restart the server.
 
-To build it yourself, run `mvn package`. The jar is created in `target`.
+To build and test it yourself, run `mvn package`. The jar is created in `target`.
 
 ## Command
 
 | Command | Permission | Default | What it does |
 | --- | --- | --- | --- |
 | `/resetpassword <player>` | `openlogingui.reset` | Operators | Deletes a player's password, so they choose a new one when they next join |
+
+## Configuration
+
+Edit `plugins/OpeNLoginGUI/config.yml`, then restart the server:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `check-for-updates` | `true` | Looks for a newer version when the server starts. |
+
+## Update notices
+
+On startup, the plugin looks at this repository's latest release page. If there is a newer version, it says so in the console and to players with `openlogingui.update` (operators by default). It never downloads anything.
 
 ## License
 

@@ -1,0 +1,41 @@
+# To release: raise the version in pom.xml, push, then push a tag with what is new as its message:
+#   git tag -a v1.2.0 -m "Fixes ..."
+#   git push origin v1.2.0
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn -B -ntp package
+      - name: Check the version and read what is new
+        run: |
+          version=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)
+          if [ "v$version" != "$GITHUB_REF_OpeNLoginGUI" ]; then
+            echo "::error::The tag is $GITHUB_REF_OpeNLoginGUI, but pom.xml says $version."
+            exit 1
+          fi
+          # The checkout only keeps the commit, not the tag's message.
+          git fetch -q --force --depth=1 origin "refs/tags/$GITHUB_REF_OpeNLoginGUI:refs/tags/$GITHUB_REF_OpeNLoginGUI"
+          git tag -l --format='%(contents)' "$GITHUB_REF_OpeNLoginGUI" > notes.md
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Publish on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_OpeNLoginGUI" "target/OpeNLoginGUI-$VERSION.jar" --verify-tag --title "OpeNLoginGUI $VERSION" --notes-file notes.md
