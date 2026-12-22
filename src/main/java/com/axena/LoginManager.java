@@ -17,11 +17,13 @@ public class LoginManager {
     private final Plugin plugin;
     private final OpeNLoginBridge bridge;
     private final PasswordScreens screens;
+    private final UpdateCheck updates;
 
-    public LoginManager(Plugin plugin, OpeNLoginBridge bridge, PasswordScreens screens) {
+    public LoginManager(Plugin plugin, OpeNLoginBridge bridge, PasswordScreens screens, UpdateCheck updates) {
         this.plugin = plugin;
         this.bridge = bridge;
         this.screens = screens;
+        this.updates = updates;
     }
 
     public void openAfterJoin(Player player) {
@@ -33,7 +35,9 @@ public class LoginManager {
     }
 
     private void openIfNeeded(Player player) {
-        if (!player.isOnline() || bridge.isAwaitingSetup() || bridge.isAuthenticated(player)) {
+        if (!player.isOnline() || bridge.isAwaitingSetup()) return;
+        if (bridge.isAuthenticated(player)) {
+            updates.tell(player);
             return;
         }
         if (bridge.isRegistered(player)) {

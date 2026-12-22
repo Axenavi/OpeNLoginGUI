@@ -1,0 +1,2 @@
+# Look for a newer version when the server starts, and tell admins about it.
+check-for-updates: true
