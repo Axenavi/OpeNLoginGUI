@@ -1,11 +1,14 @@
 package com.axena;
 
+import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.logging.Level;
 
 public class OLGUIMain extends JavaPlugin {
+
+    private static final int BSTATS_ID = 36214;
 
     private PasswordScreens screens;
 
@@ -26,6 +29,7 @@ public class OLGUIMain extends JavaPlugin {
         getLogger().info("");
 
         saveDefaultConfig();
+        new Metrics(this, BSTATS_ID);
         final OpeNLoginBridge bridge;
         try {
             bridge = new OpeNLoginBridge(Bukkit.getPluginManager().getPlugin("OpeNLogin"));
