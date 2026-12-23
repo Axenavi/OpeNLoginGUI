@@ -42,7 +42,9 @@ public class OLGUIMain extends JavaPlugin {
         screens = new PasswordScreens(this, player -> !bridge.isAuthenticated(player));
         Bukkit.getPluginManager().registerEvents(screens, this);
         UpdateCheck updates = new UpdateCheck(this, "Axenavi/OpeNLoginGUI", "openlogingui.update");
-        if (getConfig().getBoolean("check-for-updates", true)) updates.start();
+        Runnable loadSettings = () -> updates.setEnabled(getConfig().getBoolean("check-for-updates", true));
+        loadSettings.run();
+        getCommand("openlogingui").setExecutor(new ReloadCommand(this, loadSettings));
         LoginManager loginManager = new LoginManager(this, bridge, screens, updates);
         Bukkit.getPluginManager().registerEvents(new PlayerJoinListener(loginManager), this);
         

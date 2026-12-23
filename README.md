@@ -31,15 +31,16 @@ The screens stay closed until an admin has finished OpeNLogin's first-run setup 
 
 To build and test it yourself, run `mvn package`. The jar is created in `target`.
 
-## Command
+## Commands
 
 | Command | Permission | Default | What it does |
 | --- | --- | --- | --- |
 | `/resetpassword <player>` | `openlogingui.reset` | Operators | Deletes a player's password, so they choose a new one when they next join |
+| `/openlogingui reload` | `openlogingui.reload` | Operators | Applies changes to `config.yml` without a restart. If the file has a mistake, the old settings stay. |
 
 ## Configuration
 
-Edit `plugins/OpeNLoginGUI/config.yml`, then restart the server:
+Edit `plugins/OpeNLoginGUI/config.yml`, then run `/openlogingui reload`:
 
 | Setting | Default | What it does |
 | --- | --- | --- |

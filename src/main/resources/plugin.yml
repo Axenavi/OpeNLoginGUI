@@ -5,6 +5,10 @@ api-version: '1.21.4'
 depend: [OpeNLogin]
 
 commands:
+  openlogingui:
+    description: Reload the config
+    usage: /openlogingui reload
+    permission: openlogingui.reload
   resetpassword:
     description: Reset a player's password
     usage: /resetpassword <player>
@@ -12,6 +16,9 @@ commands:
 
 permissions:
   openlogingui.reset:
+    default: op
+  openlogingui.reload:
+    description: Reload the config
     default: op
   openlogingui.update:
     description: Be told about new versions
